@@ -95,12 +95,14 @@ declare namespace PulseAudio {
     }
 
     export interface PlaybackStream extends stream.Writable {
+        time() : number | undefined;
         stop() : void;
         play() : void;
         discard() : void;
     }
 
     export interface RecordStream extends stream.Readable {
+        time() : number | undefined;
         stop() : void;
         play() : void;
         end() : void;

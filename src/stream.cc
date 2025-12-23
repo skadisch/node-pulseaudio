@@ -167,6 +167,7 @@ namespace pulse {
     
     pa_stream_peek(pa_stm, &data, &size);
     LOG("Stream::read callback %d", (int)size);
+    
     if (data == NULL) {
         v8::Local<v8::Value> args[] = { Null(isolate) };
         Nan::MakeCallback(handle(), read_callback.Get(isolate), 1, args);
@@ -314,6 +315,7 @@ namespace pulse {
     Nan::SetPrototypeMethod(tpl, "disconnect", Disconnect);
     
     Nan::SetPrototypeMethod(tpl, "latency", Latency);
+    Nan::SetPrototypeMethod(tpl, "time", Time);
     Nan::SetPrototypeMethod(tpl, "read", Read);
     Nan::SetPrototypeMethod(tpl, "write", Write);
 
@@ -479,6 +481,21 @@ namespace pulse {
     PA_ASSERT(pa_stream_get_latency(stm->pa_stm, &latency, &negative));
 
     args.GetReturnValue().Set(Nan::New(uint32_t(latency)));
+  }
+
+  void
+  Stream::Time(const Nan::FunctionCallbackInfo<v8::Value>& args) {
+    Stream *stm = ObjectWrap::Unwrap<Stream>(args.This());
+    JS_ASSERT(stm);
+
+    pa_usec_t time_usec;
+    int ret = pa_stream_get_time(stm->pa_stm, &time_usec);
+    if (ret != 0) {
+      args.GetReturnValue().SetUndefined();
+      return;
+    }
+
+    args.GetReturnValue().Set(Nan::New<v8::Number>(static_cast<double>(time_usec)));
   }
 
   void
