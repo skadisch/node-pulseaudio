@@ -316,6 +316,7 @@ namespace pulse {
     
     Nan::SetPrototypeMethod(tpl, "latency", Latency);
     Nan::SetPrototypeMethod(tpl, "time", Time);
+    Nan::SetPrototypeMethod(tpl, "timing_info", TimingInfo);
     Nan::SetPrototypeMethod(tpl, "read", Read);
     Nan::SetPrototypeMethod(tpl, "write", Write);
 
@@ -496,6 +497,39 @@ namespace pulse {
     }
 
     args.GetReturnValue().Set(Nan::New<v8::Number>(static_cast<double>(time_usec)));
+  }
+
+  void
+  Stream::TimingInfo(const Nan::FunctionCallbackInfo<v8::Value>& args) {
+    Stream *stm = ObjectWrap::Unwrap<Stream>(args.This());
+    JS_ASSERT(stm);
+
+    const pa_timing_info *ti = pa_stream_get_timing_info(stm->pa_stm);
+    if (ti == NULL) {
+      args.GetReturnValue().SetUndefined();
+      return;
+    }
+
+    v8::Local<v8::Object> result = Nan::New<v8::Object>();
+
+    // timestamp is a struct timeval, convert to microseconds
+    double timestamp_usec = static_cast<double>(ti->timestamp.tv_sec) * 1000000.0 + static_cast<double>(ti->timestamp.tv_usec);
+    Nan::Set(result, Nan::New("timestamp").ToLocalChecked(), Nan::New<v8::Number>(timestamp_usec));
+
+    Nan::Set(result, Nan::New("synchronized_clocks").ToLocalChecked(), Nan::New<v8::Boolean>(ti->synchronized_clocks != 0));
+    Nan::Set(result, Nan::New("sink_usec").ToLocalChecked(), Nan::New<v8::Number>(static_cast<double>(ti->sink_usec)));
+    Nan::Set(result, Nan::New("source_usec").ToLocalChecked(), Nan::New<v8::Number>(static_cast<double>(ti->source_usec)));
+    Nan::Set(result, Nan::New("transport_usec").ToLocalChecked(), Nan::New<v8::Number>(static_cast<double>(ti->transport_usec)));
+    Nan::Set(result, Nan::New("playing").ToLocalChecked(), Nan::New<v8::Boolean>(ti->playing != 0));
+    Nan::Set(result, Nan::New("write_index_corrupt").ToLocalChecked(), Nan::New<v8::Boolean>(ti->write_index_corrupt != 0));
+    Nan::Set(result, Nan::New("write_index").ToLocalChecked(), Nan::New<v8::Number>(static_cast<double>(ti->write_index)));
+    Nan::Set(result, Nan::New("read_index_corrupt").ToLocalChecked(), Nan::New<v8::Boolean>(ti->read_index_corrupt != 0));
+    Nan::Set(result, Nan::New("read_index").ToLocalChecked(), Nan::New<v8::Number>(static_cast<double>(ti->read_index)));
+    Nan::Set(result, Nan::New("configured_sink_usec").ToLocalChecked(), Nan::New<v8::Number>(static_cast<double>(ti->configured_sink_usec)));
+    Nan::Set(result, Nan::New("configured_source_usec").ToLocalChecked(), Nan::New<v8::Number>(static_cast<double>(ti->configured_source_usec)));
+    Nan::Set(result, Nan::New("since_underrun").ToLocalChecked(), Nan::New<v8::Number>(static_cast<double>(ti->since_underrun)));
+
+    args.GetReturnValue().Set(result);
   }
 
   void

@@ -94,8 +94,25 @@ declare namespace PulseAudio {
         flags ?: string;
     }
 
+    export interface TimingInfo {
+        timestamp : number;
+        synchronized_clocks : boolean;
+        sink_usec : number;
+        source_usec : number;
+        transport_usec : number;
+        playing : boolean;
+        write_index_corrupt: boolean;
+        write_index : number;
+        read_index_corrupt: boolean;
+        read_index : number;
+        configured_sink_usec : number;
+        configured_source_usec : number;
+        since_underrun : number;
+    }
+
     export interface PlaybackStream extends stream.Writable {
         time() : number | undefined;
+        timing_info() : TimingInfo | undefined;
         stop() : void;
         play() : void;
         discard() : void;
@@ -103,6 +120,7 @@ declare namespace PulseAudio {
 
     export interface RecordStream extends stream.Readable {
         time() : number | undefined;
+        timing_info() : TimingInfo | undefined;
         stop() : void;
         play() : void;
         end() : void;

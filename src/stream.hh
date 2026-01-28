@@ -86,6 +86,7 @@ namespace pulse {
     static void Latency(const Nan::FunctionCallbackInfo<v8::Value>& args);
 
     static void Time(const Nan::FunctionCallbackInfo<v8::Value>& args);
+    static void TimingInfo(const Nan::FunctionCallbackInfo<v8::Value>& args);
 
     static void Read(const Nan::FunctionCallbackInfo<v8::Value>& args);
     static void Write(const Nan::FunctionCallbackInfo<v8::Value>& args);
